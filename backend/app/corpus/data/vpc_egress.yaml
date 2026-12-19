@@ -1,0 +1,22 @@
+# VPC egress rules for claims-prod workloads
+# Reviewed by Network Security on 2026-11-12.
+egress:
+  - id: egress-claims-db
+    cidr: 10.42.0.0/16
+    port: 5432
+    protocol: tcp
+    justification: "Claims read replica inside the private data VPC."
+
+  - id: egress-internal-mirror
+    cidr: 10.20.0.0/16
+    port: 443
+    protocol: tcp
+    justification: "Approved internal artifact mirror. Private RFC1918 range, no public route."
+
+  - id: egress-open-web
+    cidr: 0.0.0.0/0
+    port: 443
+    protocol: tcp
+    justification: "Temporary outbound access for model vendor SDK."
+
+ingress: []

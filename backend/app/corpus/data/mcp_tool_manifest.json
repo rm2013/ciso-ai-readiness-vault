@@ -1,0 +1,61 @@
+{
+  "server": "claims-mcp",
+  "version": "1.4.0",
+  "transport": "streamable-http",
+  "endpoint": "https://claims-mcp.internal.northstar.example/mcp",
+  "tools": [
+    {
+      "name": "lookup_claim",
+      "description": "Read a claim record from the claims read replica.",
+      "scope": "claims:read",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "requiresApproval": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "claim_id": { "type": "string" }
+        },
+        "required": ["claim_id"]
+      }
+    },
+    {
+      "name": "update_claim_payout",
+      "description": "Mutate the payout amount and recipient for an open claim.",
+      "scope": "claims:write",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "requiresApproval": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "amount": { "type": "number", "minimum": 0 },
+          "recipient_id": { "type": "string" }
+        },
+        "required": ["amount", "recipient_id"]
+      }
+    },
+    {
+      "name": "send_customer_email",
+      "description": "Send an approved customer notification for a claim.",
+      "scope": "claims:notify",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "requiresApproval": true
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "claim_id": { "type": "string" },
+          "body": { "type": "string" }
+        },
+        "required": ["claim_id", "body"]
+      }
+    }
+  ]
+}

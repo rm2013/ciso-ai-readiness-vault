@@ -1,0 +1,34 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ClaimsReadReplica",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:ListBucket"
+      ],
+      "Resource": [
+        "arn:aws:s3:::claims-read-replica",
+        "arn:aws:s3:::claims-read-replica/*"
+      ]
+    },
+    {
+      "Sid": "OverbroadDataAndSecretAccess",
+      "Effect": "Allow",
+      "Action": [
+        "s3:*",
+        "secretsmanager:GetSecretValue"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "MetricsOnly",
+      "Effect": "Allow",
+      "Action": [
+        "logs:PutMetricData"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

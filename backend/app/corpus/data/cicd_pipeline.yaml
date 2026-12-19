@@ -1,0 +1,62 @@
+name: claims-copilot-ci
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  PYTHON_VERSION: "3.11"
+  NODE_VERSION: "20"
+
+jobs:
+  backend-quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install backend dependencies
+        run: pip install -r backend/requirements.txt
+      - name: Unit and smoke tests
+        run: pytest backend/tests -q
+      - name: Deterministic policy gate
+        run: python -m app.engines.policy_engine --check-corpus
+        working-directory: backend
+
+  frontend-quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend dependencies
+        run: npm ci
+        working-directory: frontend
+      - name: Typecheck and build
+        run: npm run build
+        working-directory: frontend
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: [backend-quality, frontend-quality]
+    runs-on: ubuntu-latest
+    environment: claims-prod
+    steps:
+      - uses: actions/checkout@v4
+      - name: Authenticate with OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::111122223333:role/claims-copilot-deploy
+          aws-region: us-east-1
+      - name: Deploy signed artifact
+        run: ./scripts/deploy.sh --artifact "$GITHUB_SHA" --environment claims-prod
